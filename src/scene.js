@@ -191,7 +191,7 @@ export function initScene() {
   function render(){const narrow=mobile.matches;const distance=narrow?8.9:7.1;camera.position.set(-distance*.55+pointer.x*.22,3.7+pointer.y*.12,distance*.85);camera.lookAt(-.05,1.02,0);pose(time);renderer.render(scene,camera);}
   function frame(now){request=null;if(last&&now-last<1000/30){if(!paused&&!document.hidden)request=requestAnimationFrame(frame);return;}const dt=last?Math.min((now-last)/1000,.08):0;last=now;if(!paused)time+=dt;render();if(!paused&&!document.hidden)request=requestAnimationFrame(frame);}
   function schedule(){if(request===null&&!paused&&!document.hidden){last=0;request=requestAnimationFrame(frame);}}
-  function buttonState(){button.setAttribute('aria-pressed',String(paused));button.setAttribute('aria-label',paused?'Play animation':'Pause animation');document.getElementById('pause-icon').hidden=paused;document.getElementById('play-icon').hidden=!paused;}
+  function buttonState(){button.setAttribute('aria-pressed',String(paused));button.setAttribute('aria-label',paused?'Play animation':'Pause animation');document.getElementById('pause-icon').toggleAttribute('hidden',paused);document.getElementById('play-icon').toggleAttribute('hidden',!paused);}
   button.disabled=false;
   button.addEventListener('click',()=>{paused=!paused;buttonState();if(paused){if(request!==null)cancelAnimationFrame(request);request=null;}else schedule();});
   container.addEventListener('pointermove',event=>{if(event.pointerType!=='mouse'||reduced.matches)return;const r=container.getBoundingClientRect();pointer.x=(event.clientX-r.left)/r.width-.5;pointer.y=(event.clientY-r.top)/r.height-.5;if(paused)render();});
