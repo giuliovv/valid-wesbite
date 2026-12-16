@@ -11,10 +11,13 @@ const app = new cdk.App();
 const env = { account: '854656252703', region: 'us-east-1' };
 const dns = new cdk.Stack(app, 'ValidCompanyDns', { env });
 const zone = new route53.PublicHostedZone(dns, 'Zone', { zoneName: 'valid.company', comment: 'Valid public website DNS; domain registered at Squarespace' });
+// Preserve the Squarespace zone's existing "no outbound mail" SPF policy.
+new route53.TxtRecord(dns, 'Spf', { zone, values: ['v=spf1 -all'] });
+new route53.TxtRecord(dns, 'Dmarc', { zone, recordName: '_dmarc', values: ['v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s'] });
 new cdk.CfnOutput(dns, 'NameServers', { value: cdk.Fn.join(', ', zone.hostedZoneNameServers) });
 new cdk.CfnOutput(dns, 'HostedZoneId', { value: zone.hostedZoneId });
 const site = new cdk.Stack(app, 'ValidCompanySite', { env });
-const customDomain = app.node.tryGetContext('customDomain') === 'true';
+const customDomain = [true, 'true'].includes(app.node.tryGetContext('customDomain'));
 const bucket = new s3.Bucket(site, 'Site', {
   blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL, enforceSSL: true,
   removalPolicy: cdk.RemovalPolicy.DESTROY, autoDeleteObjects: true,

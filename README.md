@@ -31,7 +31,7 @@ In Squarespace, set the domain's **custom nameservers** to the four Route 53 val
 npm run deploy:domain
 ```
 
-That adds an ACM certificate with DNS validation, CloudFront aliases, and apex/www Route 53 A/AAAA aliases. Future deploys for a domain-enabled stack must continue to use `deploy:domain` so the domain/certificate are retained. ACM validation requires the public delegation to be working first.
+That adds an ACM certificate with DNS validation, CloudFront aliases, and apex/www Route 53 A/AAAA aliases. The activation command persists the setting in `infra/cdk.json`; subsequent ordinary deploys retain the domain and certificate. Commit that context change after activation. ACM validation requires the public delegation to be working first.
 
 Hosting has no always-on server. Route 53 adds a small fixed hosted-zone charge; S3/CloudFront usage is metered. No NAT gateway, database or application Lambda is created. CDK's deployment helper Lambdas run only for provisioning/deployment.
 
