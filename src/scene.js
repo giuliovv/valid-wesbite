@@ -185,12 +185,12 @@ export function initScene() {
   dustGeometry.setAttribute('position',new THREE.BufferAttribute(dust,3));
   scene.add(new THREE.Points(dustGeometry,new THREE.PointsMaterial({color:0xc6dac1,size:.009,transparent:true,opacity:.2,depthWrite:false})));
 
-  let time=reduced.matches?23.5:1.2,paused=reduced.matches,last=0,request=null;
+  let time=reduced.matches?23.5:1.2,paused=reduced.matches,last=0,request=null,inView=true;
   const pointer={x:0,y:0};
   function resize(){const w=container.clientWidth,h=container.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();render();}
   function render(){const narrow=mobile.matches;const distance=narrow?8.9:7.1;camera.position.set(-distance*.55+pointer.x*.22,3.7+pointer.y*.12,distance*.85);camera.lookAt(-.05,1.02,0);pose(time);renderer.render(scene,camera);}
-  function frame(now){request=null;if(last&&now-last<1000/30){if(!paused&&!document.hidden)request=requestAnimationFrame(frame);return;}const dt=last?Math.min((now-last)/1000,.08):0;last=now;if(!paused)time+=dt;render();if(!paused&&!document.hidden)request=requestAnimationFrame(frame);}
-  function schedule(){if(request===null&&!paused&&!document.hidden){last=0;request=requestAnimationFrame(frame);}}
+  function frame(now){request=null;if(last&&now-last<1000/30){if(!paused&&!document.hidden&&inView)request=requestAnimationFrame(frame);return;}const dt=last?Math.min((now-last)/1000,.08):0;last=now;if(!paused)time+=dt;render();if(!paused&&!document.hidden&&inView)request=requestAnimationFrame(frame);}
+  function schedule(){if(request===null&&!paused&&!document.hidden&&inView){last=0;request=requestAnimationFrame(frame);}}
   function buttonState(){button.setAttribute('aria-pressed',String(paused));button.setAttribute('aria-label',paused?'Play animation':'Pause animation');document.getElementById('pause-icon').toggleAttribute('hidden',paused);document.getElementById('play-icon').toggleAttribute('hidden',!paused);}
   button.disabled=false;
   button.addEventListener('click',()=>{paused=!paused;buttonState();if(paused){if(request!==null)cancelAnimationFrame(request);request=null;}else schedule();});
@@ -201,5 +201,10 @@ export function initScene() {
   renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();paused=true;buttonState();button.disabled=true;container.classList.remove('ready');caption.textContent='Concept study';if(request!==null)cancelAnimationFrame(request);request=null;});
   renderer.domElement.addEventListener('webglcontextrestored',()=>window.location.reload());
   new ResizeObserver(resize).observe(container);
+  if ('IntersectionObserver' in window) new IntersectionObserver(entries=>{
+    inView=entries[0].isIntersecting;
+    if(inView)schedule();
+    else {if(request!==null)cancelAnimationFrame(request);request=null;}
+  }).observe(container);
   resize();buttonState();container.classList.add('ready');schedule();
 }
