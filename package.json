@@ -1,0 +1,19 @@
+{
+  "name": "valid-company",
+  "version": "1.0.0",
+  "description": "Cinematic Valid Robotics website and CloudFront infrastructure",
+  "scripts": {
+    "build": "esbuild src/scene.js --bundle --minify --format=esm --outfile=site/scene.js",
+    "check": "node --check src/scene.js && node --check site/app.js"
+  },
+  "keywords": [],
+  "author": "",
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  },
+  "private": true,
+  "type": "module"
+}

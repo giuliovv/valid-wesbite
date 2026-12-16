@@ -1,16 +1,18 @@
 # Valid Company
 
-Minimal public website for Valid Robots. Static HTML, CSS and an original interactive SVG illustration. No framework, backend, analytics or cookies. The arm is illustrative, not a simulation or advertised product capability. Google Fonts supplies Space Grotesk and DM Mono.
+Minimal public website for Valid Robots: a dark cinematic Three.js workshop, an articulated arm assembling a three-part mechanism, and a short introduction behind The idea. No backend, analytics or cookies. The scene is an original procedural concept illustration, not a validated controller or advertised product capability. Google Fonts supplies Space Grotesk and DM Mono.
 
 Preview: https://d82ugxagwe1g8.cloudfront.net · Distribution: `E1WU30BWGFYLM6` · Hosted zone: `Z0903510152LPDD0XAWPP`.
 
 ## Preview locally
 
 ```sh
+npm ci
+npm run build
 python3 -m http.server 5191 --directory site
 ```
 
-Pointer movement or the Move the arm button animates a two-link kinematic illustration. Keyboard and touch use the same button. Reduced-motion visitors get static poses instead. Motion pauses in background tabs.
+The yaw/shoulder/elbow/wrist rig uses inverse kinematics to pick up three machined parts and fit them onto a spindle. The second half of the loop physically disassembles the mechanism, avoiding a reset jump. Metal surfaces, environment reflections, contact shadows, subtle haze and pointer camera movement provide the lighting treatment. Three.js and RoomEnvironment are bundled and self-hosted by esbuild; no runtime CDN is needed. Rendering is capped at 30 fps with capped device pixel ratio. Background tabs pause rendering; reduced-motion starts paused and a static SVG remains available without WebGL. The pause/play button and native information dialog work with keyboard and touch.
 
 ## AWS deployment
 
@@ -20,6 +22,7 @@ Everything is owned by CDK/CloudFormation in account 854656252703, us-east-1:
 - `ValidCompanySite`: private S3 bucket, CloudFront with Origin Access Control and HTTPS redirect, response headers, and deployment/invalidation resources.
 
 ```sh
+npm ci
 cd infra
 npm ci
 npm run deploy
@@ -41,4 +44,4 @@ To remove the site, destroy `ValidCompanySite` first; retain the DNS zone if oth
 
 ## Checks
 
-`node --check site/app.js`, `npm run synth` inside `infra`, plus Playwright checks at 1440, 390 and 320px: no horizontal overflow, no JavaScript errors, motion and pause controls work, and reduced-motion clicks produce static poses.
+`npm run check`, `npm run build`, and `npm run synth` inside `infra`. Browser checks cover desktop/mobile overflow, WebGL scene initialization, pause/play, keyboard dialog navigation, reduced-motion initialization and the WebGL-unavailable fallback.

@@ -5,7 +5,9 @@
   "scripts": {
     "synth": "cdk synth",
     "deploy": "cdk deploy --all --require-approval never",
-    "deploy:domain": "node enable-domain.js && cdk deploy --all --require-approval never"
+    "deploy:domain": "node enable-domain.js && cdk deploy --all --require-approval never",
+    "predeploy": "npm --prefix .. run build",
+    "predeploy:domain": "npm --prefix .. run build"
   },
   "dependencies": {
     "aws-cdk-lib": "^2.230.0",
