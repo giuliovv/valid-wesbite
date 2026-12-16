@@ -1,0 +1,17 @@
+{
+  "name": "valid-company-infra",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "synth": "cdk synth",
+    "deploy": "cdk deploy --all --require-approval never",
+    "deploy:domain": "cdk deploy --all --require-approval never -c customDomain=true"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.230.0",
+    "constructs": "^10.4.2"
+  },
+  "devDependencies": {
+    "aws-cdk": "^2.1020.2"
+  }
+}
