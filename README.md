@@ -2,6 +2,8 @@
 
 Minimal public website for Valid Robots. Static HTML, CSS and an original interactive SVG illustration. No framework, backend, analytics or cookies. The arm is illustrative, not a simulation or advertised product capability. Google Fonts supplies Space Grotesk and DM Mono.
 
+Preview: https://d82ugxagwe1g8.cloudfront.net · Distribution: `E1WU30BWGFYLM6` · Hosted zone: `Z0903510152LPDD0XAWPP`.
+
 ## Preview locally
 
 ```sh
