@@ -32,6 +32,6 @@ pathTalk.addEventListener('click', () => setPath('talk')); pathQuest.addEventLis
 // the four 'What we solve' cards come alive when the section is about to be seen (one shared WebGL context, paused off screen)
 const solve = document.getElementById('solve');
 if (solve && 'IntersectionObserver' in window) {
-  const watcher = new IntersectionObserver(entries => { if (entries.some(e => e.isIntersecting)) { watcher.disconnect(); import('/cards.js?v=i18n-8').then(m => m.initCards()).catch(() => {}); } }, { rootMargin: '400px' });
+  const watcher = new IntersectionObserver(entries => { if (entries.some(e => e.isIntersecting)) { watcher.disconnect(); import('/cards.js?v=i18n-9').then(m => m.initCards()).catch(() => {}); } }, { rootMargin: '400px' });
   watcher.observe(solve);
 }
