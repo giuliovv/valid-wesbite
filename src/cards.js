@@ -56,7 +56,7 @@ function arm(scene, x, z) {
   const wrist = new THREE.Group(); wrist.position.x = LL; lower.add(wrist);
   cyl(wrist, .14, .14, [0, -.02, 0]); cyl(wrist, .145, .045, [0, -.105, 0], M.brass); box(wrist, [.29, .1, .2], [0, -.18, 0], M.casing);
   const fingers = [-1, 1].map(s => box(wrist, [.035, .24, .11], [s * .13, -.33, 0], M.steel)); fingers.forEach((f, i) => box(f, [.04, .055, .12], [i ? -.015 : .015, -.09, 0], M.rubber));
-  return { reach(p, grip = 0) {   // two-link IK, same as the hero animation
+  return { wrist, fingers, reach(p, grip = 0) {   // two-link IK, same as the hero animation
     const tool = p.clone(); tool.y += .39; const dx = tool.x - x, dz = tool.z - z, radial = Math.hypot(dx, dz), dy = tool.y - 1.12, d = Math.min(UL + LL - .001, Math.hypot(radial, dy));
     yaw.rotation.y = -Math.atan2(dz, dx);
     const sh = Math.atan2(dy, radial) + Math.acos(THREE.MathUtils.clamp((UL ** 2 + d ** 2 - LL ** 2) / (2 * UL * d), -1, 1)), el = -Math.acos(THREE.MathUtils.clamp((d ** 2 - UL ** 2 - LL ** 2) / (2 * UL * LL), -1, 1));
@@ -94,12 +94,22 @@ const builders = {
     const tray = bench(s, .2, 1.45, 1.25, .65, .76); box(tray, [1.18, .016, .57], [0, .78, 0], M.rubber);
     const wheel = gear(.26, M.steel, 22); wheel.position.set(.9, .93, -.35); s.add(wheel); const collar = gear(.19, M.brass, 15); s.add(collar);
     const g2 = gear(.26, M.steel, 22); g2.position.set(.55, .84, 1.45); s.add(g2);
-    const a1 = arm(s, -1.45, -.25), a2 = arm(s, 2.9, -.55); const T = 10, src = V(-.1, .98, 1.45), dst = V(.9, 1.07, -.35), home1 = V(-.4, 1.9, .2), home2 = V(1.6, 1.8, -.3);
-    return { cam: [3.8, 3.1, 5.4], look: [.8, 1, .1], poster: 5.2, update(t) {
+    const a1 = arm(s, -1.45, -.25), a2 = arm(s, 2.9, -.55); const T = 10, src = V(-.1, .98, 1.45), dst = V(.9, 1.07, -.35), home1 = V(-.4, 1.9, .2), home2 = V(1.9, 1.8, -.3);
+    // arm 2 carries a soldering tool instead of a gripper: it works around the collar once arm 1 has fitted it
+    a2.fingers.forEach(f => { f.visible = false; });
+    const hot = new THREE.MeshStandardMaterial({ color: 0xffd9a0, emissive: 0xff8a2a, emissiveIntensity: 0, roughness: .4 });
+    cyl(a2.wrist, .035, .24, [0, -.26, 0], M.casing, 16); cyl(a2.wrist, .05, .05, [0, -.16, 0], M.dark, 16); const tip = mesh(new THREE.ConeGeometry(.02, .07, 12), hot, a2.wrist, [0, -.415, 0]); tip.rotation.z = Math.PI; tip.castShadow = false;
+    const sparks = Array.from({ length: 7 }, () => { const m = new THREE.Mesh(new THREE.SphereGeometry(.012, 6, 6), new THREE.MeshBasicMaterial({ color: 0xffc46a })); m.visible = false; s.add(m); return m; });
+    const ring0 = (th, up) => V(.9 + Math.cos(th) * .23, up ? 1.42 : 1.16, -.35 + Math.sin(th) * .23), ready = V(1.75, 1.55, -.3);
+    return { cam: [3.8, 3.1, 5.4], look: [.8, 1, .1], poster: 10.1, update(t) {
       const c = Math.floor(t / T), u = (t % T) / T, rev = c % 2 === 1, A = rev ? dst : src, B = rev ? src : dst, up = x => x.clone().setY(1.55);
       const p = along(u, [[0, home1], [.12, up(A)], [.24, A], [.3, A], [.42, up(A)], [.6, up(B)], [.72, B], [.78, B], [.9, up(B)], [1, home1]]);
       a1.reach(p, ease(u, .26, .31) * (1 - ease(u, .74, .79))); const carry = u >= .3 && u < .76; collar.position.copy(carry ? p : (u >= .76 ? B : A)).add(V(0, carry ? -.05 : 0, 0));
-      a2.reach(along((t % 6) / 6, [[0, home2], [.35, V(1.35, 1.35, -.2)], [.5, V(1.3, 1.2, -.3)], [.65, V(1.35, 1.35, -.2)], [1, home2]]), .2); wheel.rotation.y = t * .5; } };
+      const q = (t / T) % 2;   // 0..2: soldering happens just after the collar is fitted (q about 1)
+      const p2 = along(q, [[0, home2], [.78, home2], [.88, ready], [.95, ring0(0, true)], [.985, ring0(0)], [1.015, ring0(Math.PI / 2)], [1.045, ring0(Math.PI)], [1.075, ring0(Math.PI * 1.5)], [1.1, ring0(Math.PI * 1.5, true)], [1.2, ready], [1.35, home2], [2, home2]]);
+      a2.reach(p2, 0); const work = q > .985 && q < 1.08, glow = work ? .6 + .4 * Math.sin(t * 40) : 0; hot.emissiveIntensity = .15 + glow * 3;
+      sparks.forEach((m, i) => { m.visible = work; if (work) { const k = (t * 6 + i * .37) % 1, a = i * 2.4 + Math.floor(t * 6 + i * .37) * 1.7; m.position.copy(p2).add(V(Math.cos(a) * .14 * k, -.02 + .12 * k - .25 * k * k, Math.sin(a) * .14 * k)); m.scale.setScalar(1 - k); } });
+      wheel.rotation.y = 0; } };
   },
   'material-handling'(s) {   // picking loose parts out of a bin onto a conveyor
     const bin = new THREE.Group(); bin.position.set(.9, 0, .5); s.add(bin);
