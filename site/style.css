@@ -3,3 +3,6 @@
 
 .founder-logos{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin:26px 0 0}.founder-logos img{height:18px;width:auto;max-width:90px;opacity:.55;filter:brightness(0) invert(1);transition:opacity .3s}.founder-logos img[src*="amazon"]{height:20px}.founder-logos img[src*="polimi"]{height:22px}.founder-logos img[src*="stripe"]{height:20px}.founder-logos img[src*="bmw"]{height:26px}.founder-logos img[src*="tue"]{height:24px}.founder-logos .logo-text{color:#fff;opacity:.55;font-size:15px;line-height:1;white-space:nowrap}.founder-logos .logo-text.blp{font-weight:700;letter-spacing:-.04em}.founder-logos .logo-text.bocconi{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:17px}.founder:hover .founder-logos img,.founder:hover .logo-text{opacity:.85}@media(max-width:850px){.founder-logos{grid-column:1/-1;margin-top:22px}}
 .founder-logos img[src*="bocconi"]{height:16px;max-width:100px}
+
+.lang-toggle{min-height:44px;min-width:44px;border:1px solid #ffffff35;background:#ffffff03;border-radius:30px;font:400 11px var(--mono);letter-spacing:.06em;color:#c6d1c7;backdrop-filter:blur(12px)}.lang-toggle:hover{color:var(--accent)}@media(max-width:850px){.lang-toggle{font-size:10px}}
+.about-trigger span[data-i18n],.discover span[data-i18n]{color:inherit;font-size:inherit}

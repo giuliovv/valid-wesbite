@@ -5,6 +5,8 @@ export function initScene() {
   const container = document.getElementById('stage');
   const button = document.getElementById('motion-button');
   const caption = document.getElementById('process-label');
+  const tr = k => window.validI18n ? window.validI18n.t(k) : ({ lblRetrieve: 'Reconfigure / Retrieve', lblReTransfer: 'Reconfigure / Transfer', lblReady: 'Ready for what’s next', lblAcquire: 'Assembly / Acquire', lblTransfer: 'Assembly / Transfer', lblFit: 'Assembly / Fit' })[k];
+  let labelKey = null; window.addEventListener('langchange', () => { if (labelKey) caption.textContent = tr(labelKey); });
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const mobile = window.matchMedia('(max-width: 850px)');
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
@@ -177,7 +179,7 @@ export function initScene() {
     const grip=THREE.MathUtils.smootherstep(u,.28,.33)*(1-THREE.MathUtils.smootherstep(u,.8,.85));
     const spread=THREE.MathUtils.lerp(.14,.079,grip);
     fingers[0].position.x=-spread;fingers[1].position.x=spread;
-    const label = op.reverse ? (u<.31?'Reconfigure / Retrieve':u<.82?'Reconfigure / Transfer':'Ready for what’s next') : (u<.31?'Assembly / Acquire':u<.66?'Assembly / Transfer':'Assembly / Fit');
+    const key = op.reverse ? (u<.31?'lblRetrieve':u<.82?'lblReTransfer':'lblReady') : (u<.31?'lblAcquire':u<.66?'lblTransfer':'lblFit'); labelKey = key; const label = tr(key);
     if(caption.textContent!==label)caption.textContent=label;
   }
   const dustGeometry=new THREE.BufferGeometry();const dust=new Float32Array(150);
@@ -191,14 +193,14 @@ export function initScene() {
   function render(){const narrow=mobile.matches;const distance=narrow?8.9:7.1;camera.position.set(-distance*.55+pointer.x*.22,3.7+pointer.y*.12,distance*.85);camera.lookAt(-.05,1.02,0);pose(time);renderer.render(scene,camera);}
   function frame(now){request=null;if(last&&now-last<1000/30){if(!paused&&!document.hidden&&inView)request=requestAnimationFrame(frame);return;}const dt=last?Math.min((now-last)/1000,.08):0;last=now;if(!paused)time+=dt;render();if(!paused&&!document.hidden&&inView)request=requestAnimationFrame(frame);}
   function schedule(){if(request===null&&!paused&&!document.hidden&&inView){last=0;request=requestAnimationFrame(frame);}}
-  function buttonState(){button.setAttribute('aria-pressed',String(paused));button.setAttribute('aria-label',paused?'Play animation':'Pause animation');document.getElementById('pause-icon').toggleAttribute('hidden',paused);document.getElementById('play-icon').toggleAttribute('hidden',!paused);}
+  function buttonState(){button.setAttribute('aria-pressed',String(paused));button.setAttribute('aria-label',window.validI18n?window.validI18n.t(paused?'play':'pause'):(paused?'Play animation':'Pause animation'));document.getElementById('pause-icon').toggleAttribute('hidden',paused);document.getElementById('play-icon').toggleAttribute('hidden',!paused);}
   button.disabled=false;
   button.addEventListener('click',()=>{paused=!paused;buttonState();if(paused){if(request!==null)cancelAnimationFrame(request);request=null;}else schedule();});
   container.addEventListener('pointermove',event=>{if(event.pointerType!=='mouse'||reduced.matches)return;const r=container.getBoundingClientRect();pointer.x=(event.clientX-r.left)/r.width-.5;pointer.y=(event.clientY-r.top)/r.height-.5;if(paused)render();});
   container.addEventListener('pointerleave',()=>{pointer.x=0;pointer.y=0;if(paused)render();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){if(request!==null)cancelAnimationFrame(request);request=null;}else schedule();});
   reduced.addEventListener('change',()=>{paused=reduced.matches;buttonState();if(paused){if(request!==null)cancelAnimationFrame(request);request=null;render();}else schedule();});
-  renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();paused=true;buttonState();button.disabled=true;container.classList.remove('ready');caption.textContent='Concept study';if(request!==null)cancelAnimationFrame(request);request=null;});
+  renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();paused=true;buttonState();button.disabled=true;container.classList.remove('ready');caption.textContent=window.validI18n?window.validI18n.t('concept'):'Concept study';if(request!==null)cancelAnimationFrame(request);request=null;});
   renderer.domElement.addEventListener('webglcontextrestored',()=>window.location.reload());
   new ResizeObserver(resize).observe(container);
   if ('IntersectionObserver' in window) new IntersectionObserver(entries=>{
