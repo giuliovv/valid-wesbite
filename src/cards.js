@@ -167,8 +167,8 @@ export function initCards() {
   const io = new IntersectionObserver(entries => entries.forEach(e => { const c = state.find(s => s.el === e.target); if (c) c.visible = e.isIntersecting; }), { rootMargin: '80px' });
   state.forEach(c => io.observe(c.el));
   let w = 0, h = 0;
-  function size() { const r = state[0].el.getBoundingClientRect(); const dpr = Math.min(devicePixelRatio || 1, 1.5); const nw = Math.max(2, Math.round(r.width * dpr)), nh = Math.round(nw / 1.5); if (nw !== w) { w = nw; h = nh; renderer.setSize(w, h, false); state.forEach(c => { c.canvas.width = w; c.canvas.height = h; }); } }
-  new ResizeObserver(size).observe(state[0].el); size();
+  function size() { const r = (state.find(x => x.el.offsetWidth) || state[0]).el.getBoundingClientRect(); if (r.width < 2) return; const dpr = Math.min(devicePixelRatio || 1, 1.5); const nw = Math.max(2, Math.round(r.width * dpr)), nh = Math.round(nw / 1.5); if (nw !== w) { w = nw; h = nh; renderer.setSize(w, h, false); state.forEach(c => { c.canvas.width = w; c.canvas.height = h; }); } }
+  const ro = new ResizeObserver(size); state.forEach(x => ro.observe(x.el)); size();
   let last = 0, running = true; document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running) requestAnimationFrame(tick); });
   function tick(now) {
     if (!running) return; requestAnimationFrame(tick); if (now - last < 1000 / 30) return; last = now;
@@ -177,7 +177,7 @@ export function initCards() {
       try {
         c.built ??= buildCard(c.name, renderer, w / h); c.built.update(now / 1000);
         renderer.render(c.built.scene, c.built.camera); c.ctx.drawImage(renderer.domElement, 0, 0, w, h); c.canvas.classList.add('live');
-      } catch (error) { c.visible = false; }   // a card that fails keeps its poster
+      } catch (error) { console.error("card", c.name, String(error)); c.visible = false; }   // a card that fails keeps its poster
     }
   }
   requestAnimationFrame(tick);

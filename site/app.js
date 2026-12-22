@@ -32,6 +32,34 @@ pathTalk.addEventListener('click', () => setPath('talk')); pathQuest.addEventLis
 // the four 'What we solve' cards come alive when the section is about to be seen (one shared WebGL context, paused off screen)
 const solve = document.getElementById('solve');
 if (solve && 'IntersectionObserver' in window) {
-  const watcher = new IntersectionObserver(entries => { if (entries.some(e => e.isIntersecting)) { watcher.disconnect(); import('/cards.js?v=i18n-9').then(m => m.initCards()).catch(() => {}); } }, { rootMargin: '400px' });
+  const watcher = new IntersectionObserver(entries => { if (entries.some(e => e.isIntersecting)) { watcher.disconnect(); import('/cards.js?v=i18n-10').then(m => m.initCards()).catch(() => {}); } }, { rootMargin: '400px' });
   watcher.observe(solve);
+}
+
+// "What we solve": one large live scene, switched by tabs (auto-advances until the visitor takes over)
+{
+  const tabsEl = document.querySelector('.solve-tabs'), cardsEl = document.querySelector('.cards');
+  if (tabsEl && cardsEl) {
+    const tabs = [...tabsEl.querySelectorAll('[role=tab]')], panels = [...cardsEl.querySelectorAll('[data-card]')];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; let current = 0, timer = 0, manual = false;
+    tabsEl.hidden = false; cardsEl.classList.add('tabbed'); tabsEl.parentElement.classList.add('tabbed-wrap');
+    const show = (i, focus) => { current = i; tabs.forEach((b, k) => { b.setAttribute('aria-selected', k === i); b.tabIndex = k === i ? 0 : -1; }); panels.forEach((p, k) => p.classList.toggle('on', k === i)); if (focus) tabs[i].focus(); };
+    const stop = () => { clearInterval(timer); timer = 0; };
+    const start = () => { if (!reduce && !manual && !timer) timer = setInterval(() => show((current + 1) % tabs.length), 8000); };
+    tabs.forEach((b, i) => { b.addEventListener('click', () => { manual = true; stop(); show(i); }); b.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); manual = true; stop(); show((i + d + tabs.length) % tabs.length, true); } }); });
+    tabsEl.parentElement.addEventListener('mouseenter', stop); tabsEl.parentElement.addEventListener('mouseleave', start); tabsEl.addEventListener('focusin', stop);
+    show(0);
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? start() : stop())).observe(tabsEl.parentElement); 
+  }
+}
+
+// "Our approach": the three steps light up one after another as they scroll into view
+{
+  const steps = document.querySelector('.steps');
+  if (steps && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const items = [...steps.children]; steps.classList.add('scrolly'); let raf = 0;
+    const update = () => { raf = 0; const r = steps.getBoundingClientRect(), vh = innerHeight; const p = Math.min(1, Math.max(0, (vh * .85 - r.top) / (vh * .4 + r.height)));
+      items.forEach((li, i) => { const f = Math.min(1, Math.max(0, p * items.length * 1.05 - i)); li.style.setProperty('--f', f.toFixed(3)); li.classList.toggle('on', f > 0); }); };
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true }); addEventListener('resize', update); update();
+  }
 }
