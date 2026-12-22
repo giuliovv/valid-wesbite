@@ -5,6 +5,10 @@
     en: { _title: 'Valid — Intelligence, taking shape.', _desc: 'Intelligence, taking shape. Valid is building adaptive industrial robotics for the real world.' },
     it: {
       _title: 'Valid — L’intelligenza che prende forma.', _desc: 'L’intelligenza che prende forma. Valid costruisce robotica industriale adattiva per il mondo reale.',
+      fMore: 'Raccontaci di più (facoltativo)', fMoreIntro: 'Alcune domande facoltative che ci aiutano a prepararci. Salta pure quelle che vuoi.',
+      qOps: 'Quali operazioni richiedono ancora molto lavoro manuale?', oAssembly: 'Assemblaggio', oHandling: 'Movimentazione dei pezzi', oLoading: 'Alimentazione macchine', oQuality: 'Controllo qualità', oPacking: 'Confezionamento e pallettizzazione', oOther: 'Altro',
+      qImprove: 'Qual è la prima operazione che vorreste migliorare e perché?', qStaff: 'Quante persone e quanti turni assorbe?', qTried: 'Avete già provato ad automatizzarla? Com’è andata, o cosa vi ha fermato?',
+      qParts: 'Quali pezzi si gestiscono? (dimensioni, peso, varietà)', qIdle: 'Avete robot o celle automatiche ferme o sottoutilizzate? Quali?', qVisit: 'Sarebbe possibile una visita in stabilimento?', vYes: 'Sì', vMaybe: 'Forse', vNo: 'No',
       contactNav: 'Contatti', contactEyebrow: 'Lavora con noi', contactH2: 'Cosa possiamo<br><span>fare per te?</span>',
       contactIntro: 'Raccontaci del tuo stabilimento o del tuo processo. Compila il modulo e ti contatteremo noi.',
       fName: 'Nome', fEmail: 'Email', fCompany: 'Azienda (facoltativo)', fMessage: 'Come possiamo aiutarti?', fSend: 'Invia', fSending: 'Invio in corso…',
@@ -32,6 +36,10 @@
   const EN_LABELS = { lblRetrieve: 'Reconfigure / Retrieve', lblReTransfer: 'Reconfigure / Transfer', lblReady: 'Ready for what’s next', lblAcquire: 'Assembly / Acquire', lblTransfer: 'Assembly / Transfer', lblFit: 'Assembly / Fit', concept: 'Concept study', pause: 'Pause animation', play: 'Play animation' };
   Object.assign(D.en, EN_LABELS);
   Object.assign(D.en, {
+    fMore: 'Tell us more (optional)', fMoreIntro: 'A few optional questions that help us come prepared. Skip any you like.',
+    qOps: 'Which operations are still largely manual?', oAssembly: 'Assembly', oHandling: 'Handling and moving parts', oLoading: 'Loading machines', oQuality: 'Quality control', oPacking: 'Packing and palletising', oOther: 'Other',
+    qImprove: 'What is the first thing you would improve, and why?', qStaff: 'How many people and shifts does it take up?', qTried: 'Have you already tried to automate it? What happened, or what stopped you?',
+    qParts: 'What parts are handled? (size, weight, variety)', qIdle: 'Do you own robots or automatic cells that sit idle or underused? Which?', qVisit: 'Could we visit the plant?', vYes: 'Yes', vMaybe: 'Maybe', vNo: 'No',
     contactNav: 'Contact', fOk: 'Thank you. We received your message and will be in touch.', fErr: 'Something went wrong. Please try again later.',
     fBusy: 'We are receiving many messages right now. Please try again tomorrow.', fInvalid: 'Please check your name, email and message.', fSending: 'Sending…'
   });

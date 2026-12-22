@@ -23,7 +23,7 @@ async function within(key, limit, ttlSeconds) {
 export const handler = async (event) => {
   const h = Object.fromEntries(Object.entries(event.headers || {}).map(([k, v]) => [k.toLowerCase(), v]));
   const raw = event.isBase64Encoded ? Buffer.from(event.body || '', 'base64').toString() : (event.body || '');
-  if (raw.length > 6000) return reply(413, { ok: false, error: 'too_large' });
+  if (raw.length > 12000) return reply(413, { ok: false, error: 'too_large' });
   const origin = h.origin || (h.referer ? new URL(h.referer).origin : '');
   if (!ORIGINS.has(origin)) return reply(403, { ok: false, error: 'forbidden' });
   let d; try { d = JSON.parse(raw); } catch { return reply(400, { ok: false, error: 'bad_json' }); }
@@ -35,6 +35,15 @@ export const handler = async (event) => {
   const name = oneLine(d.name, 100), email = oneLine(d.email, 254), company = oneLine(d.company, 150), message = clean(d.message, 2000), lang = d.lang === 'it' ? 'it' : 'en';
   if (!name || !message || !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/.test(email)) return reply(400, { ok: false, error: 'invalid' });
 
+  const OPS = { assembly: 'Assembly', handling: 'Handling and moving parts', loading: 'Loading machines', quality: 'Quality control', packing: 'Packing and palletising', other: 'Other' };
+  const x = d.extra && typeof d.extra === 'object' ? d.extra : {};
+  const extra = {
+    ops: (Array.isArray(x.ops) ? x.ops : []).filter(k => k in OPS).map(k => OPS[k]).join(', '), improve: clean(x.improve, 800), staff: oneLine(x.staff, 200),
+    tried: clean(x.tried, 800), parts: clean(x.parts, 800), idle: clean(x.idle, 800), visit: ['yes', 'maybe', 'no'].includes(x.visit) ? x.visit : '',
+  };
+  const details = [['Manual operations', extra.ops], ['First thing to improve', extra.improve], ['People and shifts', extra.staff], ['Tried to automate', extra.tried], ['Parts handled', extra.parts], ['Idle robots or cells', extra.idle], ['Plant visit possible', extra.visit]]
+    .filter(([, v]) => v).map(([k, v]) => `${k}:\n${v}`).join('\n\n');
+
   const day = new Date().toISOString().slice(0, 10), hour = new Date().toISOString().slice(0, 13);
   const xff = (h['x-forwarded-for'] || '').split(',').map(s => s.trim()).filter(Boolean);
   const ip = xff.length ? xff[xff.length - 1] : (event.requestContext?.http?.sourceIp || 'unknown');   // CloudFront appends the real viewer address last
@@ -43,10 +52,10 @@ export const handler = async (event) => {
     if (!(await within(`day#${day}`, Number(DAILY_CAP), 2 * 86400))) return reply(429, { ok: false, error: 'busy' });
     if (!(await within(`ip#${who}#${hour}`, Number(IP_HOURLY_CAP), 2 * 3600)) || !(await within(`ipd#${who}#${day}`, Number(IP_DAILY_CAP), 2 * 86400))) return reply(429, { ok: false, error: 'busy' });
     const id = `msg#${Date.now()}#${who}`;
-    await ddb.send(new PutItemCommand({ TableName: TABLE, Item: { pk: { S: id }, name: { S: name }, email: { S: email }, company: { S: company }, message: { S: message }, lang: { S: lang }, ttl: { N: String(Math.floor(Date.now() / 1000) + 60 * 86400) } } }));   // kept 60 days as a safety copy
+    await ddb.send(new PutItemCommand({ TableName: TABLE, Item: { pk: { S: id }, name: { S: name }, email: { S: email }, company: { S: company }, message: { S: message }, extra: { S: JSON.stringify(extra) }, lang: { S: lang }, ttl: { N: String(Math.floor(Date.now() / 1000) + 60 * 86400) } } }));   // kept 60 days as a safety copy
     await ses.send(new SendEmailCommand({
       FromEmailAddress: FROM, Destination: { ToAddresses: TO.split(',') }, ReplyToAddresses: [email],
-      Content: { Simple: { Subject: { Data: `valid.company: ${name}${company ? ` (${company})` : ''}` }, Body: { Text: { Data: `New enquiry from the website\n\nName: ${name}\nEmail: ${email}\nCompany: ${company || '-'}\nLanguage: ${lang}\n\n${message}\n` } } } },
+      Content: { Simple: { Subject: { Data: `valid.company: ${name}${company ? ` (${company})` : ''}` }, Body: { Text: { Data: `New enquiry from the website\n\nName: ${name}\nEmail: ${email}\nCompany: ${company || '-'}\nLanguage: ${lang}\n\n${message}\n${details ? `\n--- Plant details (optional answers) ---\n\n${details}\n` : ''}` } } } },
     }));
   } catch (error) {
     console.error('contact failed', error?.name, String(error?.message).slice(0, 200));   // no personal data in the logs

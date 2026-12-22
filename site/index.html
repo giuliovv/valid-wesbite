@@ -7,7 +7,7 @@
 <title>Valid — Intelligence, taking shape.</title><link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css?v=i18n-2"><script src="/i18n.js?v=i18n-2" defer></script><script src="/app.js?v=i18n-2" defer></script>
+<link rel="stylesheet" href="/style.css?v=i18n-3"><script src="/i18n.js?v=i18n-3" defer></script><script src="/app.js?v=i18n-3" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
@@ -36,6 +36,29 @@
     <label><span data-i18n="fEmail">Email</span><input name="email" type="email" autocomplete="email" maxlength="254" required></label>
     <label class="wide"><span data-i18n="fCompany">Company (optional)</span><input name="company" autocomplete="organization" maxlength="150"></label>
     <label class="wide"><span data-i18n="fMessage">How can we help?</span><textarea name="message" rows="5" maxlength="2000" required></textarea></label>
+    <details class="more wide" id="more"><summary><span data-i18n="fMore">Tell us more (optional)</span> <span class="more-plus" aria-hidden="true">+</span></summary>
+      <div class="more-body">
+        <p class="more-intro" data-i18n="fMoreIntro">A few optional questions that help us come prepared. Skip any you like.</p>
+        <fieldset><legend data-i18n="qOps">Which operations are still largely manual?</legend>
+          <label class="check"><input type="checkbox" name="ops" value="assembly"><span data-i18n="oAssembly">Assembly</span></label>
+          <label class="check"><input type="checkbox" name="ops" value="handling"><span data-i18n="oHandling">Handling and moving parts</span></label>
+          <label class="check"><input type="checkbox" name="ops" value="loading"><span data-i18n="oLoading">Loading machines</span></label>
+          <label class="check"><input type="checkbox" name="ops" value="quality"><span data-i18n="oQuality">Quality control</span></label>
+          <label class="check"><input type="checkbox" name="ops" value="packing"><span data-i18n="oPacking">Packing and palletising</span></label>
+          <label class="check"><input type="checkbox" name="ops" value="other"><span data-i18n="oOther">Other</span></label>
+        </fieldset>
+        <label><span data-i18n="qImprove">What is the first thing you would improve, and why?</span><textarea name="improve" rows="3" maxlength="800"></textarea></label>
+        <label><span data-i18n="qStaff">How many people and shifts does it take up?</span><input name="staff" maxlength="200"></label>
+        <label><span data-i18n="qTried">Have you already tried to automate it? What happened, or what stopped you?</span><textarea name="tried" rows="3" maxlength="800"></textarea></label>
+        <label><span data-i18n="qParts">What parts are handled? (size, weight, variety)</span><textarea name="parts" rows="3" maxlength="800"></textarea></label>
+        <label><span data-i18n="qIdle">Do you own robots or automatic cells that sit idle or underused? Which?</span><textarea name="idle" rows="3" maxlength="800"></textarea></label>
+        <fieldset><legend data-i18n="qVisit">Could we visit the plant?</legend>
+          <label class="check"><input type="radio" name="visit" value="yes"><span data-i18n="vYes">Yes</span></label>
+          <label class="check"><input type="radio" name="visit" value="maybe"><span data-i18n="vMaybe">Maybe</span></label>
+          <label class="check"><input type="radio" name="visit" value="no"><span data-i18n="vNo">No</span></label>
+        </fieldset>
+      </div>
+    </details>
     <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
     <div class="form-foot"><button class="discover send" type="submit"><span data-i18n="fSend">Send</span> <span aria-hidden="true">+</span></button><p class="form-status" id="form-status" role="status" aria-live="polite"></p></div>
     <p class="form-privacy" data-i18n="fPrivacy">We only use your details to reply to you, and keep them for 60 days.</p>
