@@ -5,6 +5,11 @@
     en: { _title: 'Valid — Intelligence, taking shape.', _desc: 'Intelligence, taking shape. Valid is building adaptive industrial robotics for the real world.' },
     it: {
       _title: 'Valid — L’intelligenza che prende forma.', _desc: 'L’intelligenza che prende forma. Valid costruisce robotica industriale adattiva per il mondo reale.',
+      contactNav: 'Contatti', contactEyebrow: 'Lavora con noi', contactH2: 'Cosa possiamo<br><span>fare per te?</span>',
+      contactIntro: 'Raccontaci del tuo stabilimento o del tuo processo. Compila il modulo e ti contatteremo noi.',
+      fName: 'Nome', fEmail: 'Email', fCompany: 'Azienda (facoltativo)', fMessage: 'Come possiamo aiutarti?', fSend: 'Invia', fSending: 'Invio in corso…',
+      fPrivacy: 'Usiamo i tuoi dati solo per risponderti e li conserviamo per 60 giorni.', fOk: 'Grazie. Abbiamo ricevuto il tuo messaggio e ti contatteremo presto.',
+      fErr: 'Qualcosa è andato storto. Riprova più tardi.', fBusy: 'Stiamo ricevendo molti messaggi. Riprova domani.', fInvalid: 'Controlla nome, email e messaggio.',
       skip: 'Vai al contenuto', home: 'Valid, home', caption: 'Intelligenza fisica.<br>Scopo industriale.', nav: 'Navigazione principale',
       who: 'Chi siamo', idea: 'L’idea', stage: 'Un concept 3D cinematografico: un robot industriale assembla e smonta un meccanismo di precisione, spostando ogni pezzo tra un vassoio e un banco di lavoro.',
       sceneLabel: 'La forma segue l’intelligenza.', eyebrow: 'Valid / Robotica industriale', h1: 'Intelligenza.<br><span>Che prende forma.</span>',
@@ -26,6 +31,11 @@
   };
   const EN_LABELS = { lblRetrieve: 'Reconfigure / Retrieve', lblReTransfer: 'Reconfigure / Transfer', lblReady: 'Ready for what’s next', lblAcquire: 'Assembly / Acquire', lblTransfer: 'Assembly / Transfer', lblFit: 'Assembly / Fit', concept: 'Concept study', pause: 'Pause animation', play: 'Play animation' };
   Object.assign(D.en, EN_LABELS);
+  Object.assign(D.en, {
+    contactNav: 'Contact', fOk: 'Thank you. We received your message and will be in touch.', fErr: 'Something went wrong. Please try again later.',
+    fBusy: 'We are receiving many messages right now. Please try again tomorrow.', fInvalid: 'Please check your name, email and message.', fSending: 'Sending…'
+  });
+
   const original = new Map();   // the English markup of each element, so switching back restores it exactly
   const keep = (el, what, val) => { const k = el; if (!original.has(k)) original.set(k, {}); const o = original.get(k); if (!(what in o)) o[what] = val; return o[what]; };
   let lang = 'en';
