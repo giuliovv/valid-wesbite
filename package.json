@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "description": "Cinematic Valid Robotics website and CloudFront infrastructure",
   "scripts": {
-    "build": "esbuild src/scene.js --bundle --minify --format=esm --outfile=site/scene.js",
-    "check": "node --check src/scene.js && node --check site/app.js"
+    "build": "esbuild src/scene.js src/cards.js --bundle --minify --format=esm --splitting --outdir=site",
+    "check": "node --check src/scene.js && node --check src/cards.js && node --check site/app.js"
   },
   "keywords": [],
   "author": "",
