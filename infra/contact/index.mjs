@@ -44,6 +44,7 @@ export const handler = async (event) => {
   const details = [['Manual operations', extra.ops], ['First thing to improve', extra.improve], ['People and shifts', extra.staff], ['Tried to automate', extra.tried], ['Parts handled', extra.parts], ['Idle robots or cells', extra.idle], ['Plant visit possible', extra.visit]]
     .filter(([, v]) => v).map(([k, v]) => `${k}:\n${v}`).join('\n\n');
 
+  const path = d.path === 'questionnaire' ? 'Questionnaire' : 'Talk to the team';
   const day = new Date().toISOString().slice(0, 10), hour = new Date().toISOString().slice(0, 13);
   const xff = (h['x-forwarded-for'] || '').split(',').map(s => s.trim()).filter(Boolean);
   const ip = xff.length ? xff[xff.length - 1] : (event.requestContext?.http?.sourceIp || 'unknown');   // CloudFront appends the real viewer address last
@@ -54,7 +55,7 @@ export const handler = async (event) => {
     const id = `msg#${Date.now()}#${who}`;
     await ddb.send(new PutItemCommand({ TableName: TABLE, Item: { pk: { S: id }, name: { S: name }, email: { S: email }, company: { S: company }, message: { S: message }, extra: { S: JSON.stringify(extra) }, lang: { S: lang }, ttl: { N: String(Math.floor(Date.now() / 1000) + 60 * 86400) } } }));   // kept 60 days as a safety copy
     // One email per recipient: an address that is not verified yet (SES sandbox) must not stop the others. Fails only if nobody could be reached.
-    const content = { Simple: { Subject: { Data: `valid.company: ${name}${company ? ` (${company})` : ''}` }, Body: { Text: { Data: `New enquiry from the website\n\nName: ${name}\nEmail: ${email}\nCompany: ${company || '-'}\nLanguage: ${lang}\n\n${message}\n${details ? `\n--- Plant details (optional answers) ---\n\n${details}\n` : ''}` } } } };
+    const content = { Simple: { Subject: { Data: `valid.company [${path}]: ${name}${company ? ` (${company})` : ''}` }, Body: { Text: { Data: `New enquiry from the website\n\nName: ${name}\nEmail: ${email}\nCompany: ${company || '-'}\nRequest: ${path}\nLanguage: ${lang}\n\n${message}\n${details ? `\n--- Plant details (optional answers) ---\n\n${details}\n` : ''}` } } } };
     const sent = await Promise.allSettled(TO.split(',').map(to => ses.send(new SendEmailCommand({ FromEmailAddress: FROM, Destination: { ToAddresses: [to] }, ReplyToAddresses: [email], Content: content }))));
     sent.filter(r => r.status === 'rejected').forEach(r => console.error('recipient failed', r.reason?.name, String(r.reason?.message).slice(0, 120)));
     if (!sent.some(r => r.status === 'fulfilled')) throw new Error('no recipient reachable');
