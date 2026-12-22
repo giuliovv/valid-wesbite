@@ -46,7 +46,7 @@ const headers = new cloudfront.ResponseHeadersPolicy(site, 'Headers', {
 });
 
 // ---- Contact form: HTTP API (throttled) -> one Lambda (concurrency 1) -> DynamoDB counters + SES email. Built to cost about nothing and to be hard to run up.
-const CONTACT_TO = ['io@giuliovaccari.it'];          // who receives enquiries; in the SES sandbox each address must be verified (an email arrives once after deploy)
+const CONTACT_TO = ['io@giuliovaccari.it', 'dardanopietro@libero.it', 'matteo.lisciandro@gmail.com'];          // who receives enquiries; in the SES sandbox each address must be verified (an email arrives once after deploy)
 const CONTACT_FROM = 'Valid website <website@valid.company>';
 const domainIdentity = new ses.EmailIdentity(site, 'MailDomain', { identity: ses.Identity.publicHostedZone(zone) });   // adds the DKIM records to the zone
 const recipientIdentities = CONTACT_TO.map((address, i) => new ses.EmailIdentity(site, `Recipient${i}`, { identity: ses.Identity.email(address) }));
@@ -65,7 +65,7 @@ contactFn.addToRolePolicy(new iam.PolicyStatement({ actions: ['ses:SendEmail'], 
 const api = new apigw.HttpApi(site, 'ContactApi', { apiName: 'valid-contact', createDefaultStage: true });
 api.addRoutes({ path: '/api/contact', methods: [apigw.HttpMethod.POST], integration: new apigwIntegrations.HttpLambdaIntegration('Contact', contactFn) });
 api.defaultStage.node.defaultChild.defaultRouteSettings = { throttlingRateLimit: 1, throttlingBurstLimit: 2 };   // over ~1 request a second is refused before it reaches the Lambda
-const alerts = new sns.Topic(site, 'ContactAlerts'); CONTACT_TO.forEach(address => alerts.addSubscription(new subs.EmailSubscription(address)));
+const alerts = new sns.Topic(site, 'ContactAlerts'); ['io@giuliovaccari.it'].forEach(address => alerts.addSubscription(new subs.EmailSubscription(address)));   // abuse alarm goes to one person only
 new cloudwatch.Alarm(site, 'ContactBusy', {
   metric: contactFn.metricInvocations({ period: cdk.Duration.hours(1), statistic: 'Sum' }), threshold: 40, evaluationPeriods: 1, treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
   alarmDescription: 'The contact form Lambda ran more than 40 times in an hour: probably abuse',

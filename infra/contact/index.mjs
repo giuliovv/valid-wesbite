@@ -53,10 +53,11 @@ export const handler = async (event) => {
     if (!(await within(`ip#${who}#${hour}`, Number(IP_HOURLY_CAP), 2 * 3600)) || !(await within(`ipd#${who}#${day}`, Number(IP_DAILY_CAP), 2 * 86400))) return reply(429, { ok: false, error: 'busy' });
     const id = `msg#${Date.now()}#${who}`;
     await ddb.send(new PutItemCommand({ TableName: TABLE, Item: { pk: { S: id }, name: { S: name }, email: { S: email }, company: { S: company }, message: { S: message }, extra: { S: JSON.stringify(extra) }, lang: { S: lang }, ttl: { N: String(Math.floor(Date.now() / 1000) + 60 * 86400) } } }));   // kept 60 days as a safety copy
-    await ses.send(new SendEmailCommand({
-      FromEmailAddress: FROM, Destination: { ToAddresses: TO.split(',') }, ReplyToAddresses: [email],
-      Content: { Simple: { Subject: { Data: `valid.company: ${name}${company ? ` (${company})` : ''}` }, Body: { Text: { Data: `New enquiry from the website\n\nName: ${name}\nEmail: ${email}\nCompany: ${company || '-'}\nLanguage: ${lang}\n\n${message}\n${details ? `\n--- Plant details (optional answers) ---\n\n${details}\n` : ''}` } } } },
-    }));
+    // One email per recipient: an address that is not verified yet (SES sandbox) must not stop the others. Fails only if nobody could be reached.
+    const content = { Simple: { Subject: { Data: `valid.company: ${name}${company ? ` (${company})` : ''}` }, Body: { Text: { Data: `New enquiry from the website\n\nName: ${name}\nEmail: ${email}\nCompany: ${company || '-'}\nLanguage: ${lang}\n\n${message}\n${details ? `\n--- Plant details (optional answers) ---\n\n${details}\n` : ''}` } } } };
+    const sent = await Promise.allSettled(TO.split(',').map(to => ses.send(new SendEmailCommand({ FromEmailAddress: FROM, Destination: { ToAddresses: [to] }, ReplyToAddresses: [email], Content: content }))));
+    sent.filter(r => r.status === 'rejected').forEach(r => console.error('recipient failed', r.reason?.name, String(r.reason?.message).slice(0, 120)));
+    if (!sent.some(r => r.status === 'fulfilled')) throw new Error('no recipient reachable');
   } catch (error) {
     console.error('contact failed', error?.name, String(error?.message).slice(0, 200));   // no personal data in the logs
     return reply(502, { ok: false, error: 'unavailable' });
